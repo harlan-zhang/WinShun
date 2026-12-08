@@ -20,15 +20,37 @@ jobs:
       - name: Install Ninja
         run: choco install ninja -y
 
-      - name: Install Qt 6.10
-        uses: jurplel/install-qt-action@v4
-        with:
-          version: '6.10.*'
-          host: 'windows'
-          target: 'desktop'
-          arch: 'win64_msvc2022_64'
-          modules: 'qt5compat qtimageformats qtshadertools'
-          cache: 'true'
+      - name: Install Qt 6.12.0
+        shell: pwsh
+        run: |
+          $qtRoot = "D:\a\WinShun\Qt"
+          New-Item -ItemType Directory -Force -Path $qtRoot | Out-Null
+          $base = "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6120/qt6_6120_msvc2022_64"
+          $ver = "6.12.0-0-202609280346"
+          $archives = @(
+            "qt.qt6.6120.win64_msvc2022_64/${ver}qtbase-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z",
+            "qt.qt6.6120.win64_msvc2022_64/${ver}qtsvg-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z",
+            "qt.qt6.6120.win64_msvc2022_64/${ver}qtdeclarative-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z",
+            "qt.qt6.6120.win64_msvc2022_64/${ver}qttools-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z",
+            "qt.qt6.6120.addons.qt5compat.win64_msvc2022_64/${ver}qt5compat-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z",
+            "qt.qt6.6120.addons.qtimageformats.win64_msvc2022_64/${ver}qtimageformats-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z",
+            "qt.qt6.6120.addons.qtshadertools.win64_msvc2022_64/${ver}qtshadertools-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z"
+          )
+          foreach ($rel in $archives) {
+            $out = Join-Path $env:TEMP ([IO.Path]::GetFileName($rel))
+            Write-Host "Downloading $rel ..."
+            curl.exe -fsSL "$base/$rel" -o $out
+            if ($LASTEXITCODE) { throw "Failed to download $rel" }
+            7z x $out "-o$qtRoot" -y | Out-Null
+            if ($LASTEXITCODE) { throw "Failed to extract $out" }
+            Remove-Item $out -Force
+          }
+          $qtDir = "$qtRoot\6.12.0\msvc2022_64"
+          if (-not (Test-Path "$qtDir\bin\qmake.exe")) {
+            Get-ChildItem $qtRoot -Depth 2
+            throw "qmake.exe not found in $qtDir"
+          }
+          "QT_ROOT_DIR=$qtDir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Build and Deploy WinShun
         shell: pwsh
