@@ -30,18 +30,27 @@ jobs:
           modules: 'qt5compat qtimageformats qtshadertools'
           cache: 'true'
 
-      - name: Build and Deploy
+      - name: Build and Deploy WinShun
         shell: pwsh
         run: |
-          $qmlCacheDirs = @(
-            "build/release/src/gestures-plugin/.rcc/qmlcache/WinShunGesturesEditor_..",
-            "build/release/src/capture-plugin/.rcc/qmlcache/WinShunCaptureApp_..",
-            "build/release/src/ocr-search-plugin/.rcc/qmlcache/WinShunOcrSearchApp_..",
-            "build/release/src/devtools-plugin/.rcc/qmlcache/WinShunDevToolsApp_..",
-            "build/release/src/switches-plugin/.rcc/qmlcache/WinShunSwitchesApp_.."
-          )
-          foreach ($d in $qmlCacheDirs) { New-Item -ItemType Directory -Force -Path $d | Out-Null }
-          ./scripts/build.ps1 -Deploy -QtDir $env:QT_ROOT_DIR
+          $env:QTDIR = $env:QT_ROOT_DIR
+          cmake --preset release -B build/release -DWINSHUN_BUILD_TESTS=OFF
+          if ($LASTEXITCODE) { throw 'configure failed' }
+          cmake --build build/release --config Release --target WinShun WinShunPluginHost WinShunService WinShunSearch WinShunExtract WinShunMcp WinShunUpdate ws
+          if ($LASTEXITCODE) { throw 'build failed' }
+
+          $dist = "dist\WinShun"
+          New-Item -ItemType Directory -Force $dist | Out-Null
+          Copy-Item "build\release\WinShun.exe", "build\release\WinShunPluginHost.exe", "build\release\WinShunService.exe", "build\release\WinShunSearch.exe", "build\release\WinShunExtract.exe", "build\release\WinShunMcp.exe", "build\release\WinShunUpdate.exe", "build\release\pdfium.dll" $dist
+          New-Item -ItemType Directory -Force "$dist\fonts", "$dist\bin" | Out-Null
+          Copy-Item "build\release\fonts\AlibabaPuHuiTi-3-55-Regular.ttf" "$dist\fonts"
+          Copy-Item "build\release\bin\ws.exe" "$dist\bin"
+
+          & "$env:QT_ROOT_DIR\bin\windeployqt.exe" --qmldir "src\app" --no-translations --no-system-d3d-compiler `
+            --no-system-dxc-compiler --no-opengl-sw --no-compiler-runtime `
+            --skip-plugin-types qmltooling,generic,networkinformation,tls,iconengines,imageformats `
+            "$dist\WinShun.exe"
+          if ($LASTEXITCODE) { throw 'windeployqt failed' }
 
       - name: Upload WinShun Artifact
         uses: actions/upload-artifact@v4
