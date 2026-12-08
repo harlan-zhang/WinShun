@@ -20,10 +20,10 @@ jobs:
       - name: Install Ninja
         run: choco install ninja -y
 
-      - name: Install Qt 6.8
+      - name: Install Qt 6.12
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.8.3'
+          version: '6.12.0'
           host: 'windows'
           target: 'desktop'
           arch: 'win64_msvc2022_64'
