@@ -23,7 +23,7 @@ jobs:
       - name: Install Qt 6.12.0
         shell: pwsh
         run: |
-          $qtRoot = "D:\a\WinShun\Qt"
+          $qtRoot = "D:\a\WinShun\Qt\6.12.0\msvc2022_64"
           New-Item -ItemType Directory -Force -Path $qtRoot | Out-Null
           $base = "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6120/qt6_6120_msvc2022_64"
           $ver = "6.12.0-0-202609280346"
@@ -45,7 +45,7 @@ jobs:
             if ($LASTEXITCODE) { throw "Failed to extract $out" }
             Remove-Item $out -Force
           }
-          $qtDir = "$qtRoot\6.12.0\msvc2022_64"
+          $qtDir = $qtRoot
           if (-not (Test-Path "$qtDir\bin\qmake.exe")) {
             Get-ChildItem $qtRoot -Depth 2
             throw "qmake.exe not found in $qtDir"
