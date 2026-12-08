@@ -33,6 +33,14 @@ jobs:
       - name: Build and Deploy
         shell: pwsh
         run: |
+          $qmlCacheDirs = @(
+            "build/release/src/gestures-plugin/.rcc/qmlcache/WinShunGesturesEditor_..",
+            "build/release/src/capture-plugin/.rcc/qmlcache/WinShunCaptureApp_..",
+            "build/release/src/ocr-search-plugin/.rcc/qmlcache/WinShunOcrSearchApp_..",
+            "build/release/src/devtools-plugin/.rcc/qmlcache/WinShunDevToolsApp_..",
+            "build/release/src/switches-plugin/.rcc/qmlcache/WinShunSwitchesApp_.."
+          )
+          foreach ($d in $qmlCacheDirs) { New-Item -ItemType Directory -Force -Path $d | Out-Null }
           ./scripts/build.ps1 -Deploy -QtDir $env:QT_ROOT_DIR
 
       - name: Upload WinShun Artifact
