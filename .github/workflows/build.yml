@@ -33,7 +33,7 @@ jobs:
       - name: Build and Deploy
         shell: pwsh
         run: |
-          ./scripts/build.ps1 -Deploy -QtDir $env:Qt6_DIR
+          ./scripts/build.ps1 -Deploy -QtDir $env:QT_ROOT_DIR
 
       - name: Upload WinShun Artifact
         uses: actions/upload-artifact@v4
