@@ -1,0 +1,43 @@
+name: Build WinShun
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Install Ninja
+        run: choco install ninja -y
+
+      - name: Install Qt 6.8
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: 'windows'
+          target: 'desktop'
+          arch: 'win64_msvc2022_64'
+          modules: 'qt5compat qtimageformats qtmultimedia qtpositioning qtshadertools qtsvg'
+          cache: 'true'
+
+      - name: Build and Deploy
+        shell: pwsh
+        run: |
+          ./scripts/build.ps1 -Deploy -QtDir $env:Qt6_DIR
+
+      - name: Upload WinShun Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WinShun-win64
+          path: dist/WinShun
+          retention-days: 14
